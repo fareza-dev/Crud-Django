@@ -1,0 +1,131 @@
+.form-header {
+    margin-bottom: 2.5rem;
+    text-align: center;
+}
+.form-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1f2937;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.5px;
+}
+.form-subtitle {
+    color: #6b7280;
+    font-size: 1rem;
+}
+.premium-label {
+    color: #4b5563;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+    display: block;
+}
+.premium-input {
+    border: 2px solid #f3f4f6 !important;
+    background-color: #f9fafb !important;
+    color: #1f2937 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: all 0.3s ease !important;
+    font-size: 1rem !important;
+    padding: 1.5rem 1rem !important;
+    height: auto !important;
+}
+.premium-input:focus, .premium-input:hover {
+    border-color: #00d1b2 !important;
+    background-color: white !important;
+    box-shadow: 0 0 0 4px rgba(0, 209, 178, 0.1) !important;
+}
+textarea.premium-input {
+    padding: 1rem !important;
+    min-height: 120px;
+}
+.select, .select:not(.is-multiple) {
+    height: auto !important;
+}
+.select select.premium-input {
+    height: auto !important;
+    padding-right: 2.5em !important;
+}
+.icon-dropdown-btn {
+    border: 2px solid #f3f4f6 !important;
+    background-color: #f9fafb !important;
+    color: #1f2937 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    transition: all 0.3s ease !important;
+    font-size: 1rem !important;
+    height: 3.5rem !important;
+    justify-content: space-between;
+    width: 100%;
+}
+.icon-dropdown-btn:focus, .icon-dropdown-btn:hover {
+    border-color: #00d1b2 !important;
+    background-color: white !important;
+}
+.dropdown-menu {
+    width: 100%;
+}
+.icon-option input[type="radio"] {
+    display: none;
+}
+.icon-option {
+    transition: all 0.2s ease;
+}
+.icon-option:hover {
+    background-color: #f5f5f5;
+}
+.icon-option:has(input[type="radio"]:checked) {
+    background-color: #00d1b2;
+    color: white;
+}
+.icon-option:has(input[type="radio"]:checked) i {
+    color: white;
+}
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px dashed #f3f4f6;
+}
+.btn-submit {
+    background: linear-gradient(135deg, #00d1b2 0%, #00b89c 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(0, 209, 178, 0.2);
+    flex-grow: 1;
+}
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 209, 178, 0.3);
+    color: white;
+}
+.btn-cancel {
+    background: white;
+    color: #6b7280;
+    border: 2px solid #e5e7eb;
+    text-decoration: none;
+}
+.btn-cancel:hover {
+    background: #f3f4f6;
+    color: #4b5563;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+@media screen and (max-width: 768px) {
+    .section {
+        padding-top: 0.5rem !important;
+        padding-bottom: 2rem !important;
+    }
+    .form-title {
+        font-size: 1.5rem;
+    }
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+    .btn-submit, .btn-cancel {
+        width: 100%;
+        margin: 0;
+    }
+}

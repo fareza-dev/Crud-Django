@@ -1,84 +1,55 @@
-# Instalasi Django CRUD
-1. Untuk sebelum menggunakan Django, pertama-tama update sistem nya terlebih dahulu. Dengan ketik perintah:
+# Todo App - Django CRUD
+
+Aplikasi Todo List modern yang dibangun menggunakan framework Django dan Bulma CSS.
+
+## Cara Instalasi & Menjalankan Project (VS Code / Windows)
+
+Ikuti langkah-langkah di bawah ini untuk menjalankan project ini di komputer Anda:
+
+1. **Clone repository ini** ke komputer Anda:
 ```bash
-sudo apt update
+git clone https://github.com/fareza-dev/Crud-Django.git
 ```
 
-2. Untuk mengupgrade semua paket yang terinstall ke versi terbaru, ketik perintah:
+2. **Masuk ke dalam folder project**:
 ```bash
-sudo apt upgrade
+cd Crud-Django
 ```
 
-3. Untuk menginstall paket yang berisi utilitas untuk mengelola software repositories di Ubuntu. Ketik perintah:
+3. **Buat Virtual Environment** agar library tidak bentrok dengan sistem:
 ```bash
-sudo apt install software-properties-common -y
+python -m venv env
 ```
 
-4. Untuk sebagai Personal Package Archive (PPA) bernama deadsnakes ke daftar sumber ubuntu, karena repo bawaan Ubuntu sering ketinggalan versi Python terbaru. Ketik Perintah:
-```bash
-sudo add-apt-repository ppa:deadsnakes/ppa -y
+4. **Beri izin eksekusi** pada terminal VS Code (khusus pengguna Windows PowerShell):
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-5. Untuk memperbarui daftar paket semua repo yang ada, ketik perintah:
+5. **Aktifkan Virtual Environment**:
 ```bash
-sudo apt update
-```
+# Windows (PowerShell):
+.\env\Scripts\activate
 
-6. Install python versi terbaru, ketik perintah:
-```bash
-sudo apt install python3.12 python3.12-venv python3.12-dev -y
-```
-
-5. Untuk menginstall kebutuhkan library, ketik perintah:
-```bash
-sudo apt install python3-pip -y
-```
-
-6. Buat Folder Project nya, dengan ketik perintah:
-```bash
-mkdir tantangan && cd tantangan
-```
-
-7. Membuat dan mengaktifkan virtual environment, Framework Django terinstal secara local atau hanya dalam folder project saja. Ketik perintah:
-```bash
-python3.12 -m venv env
-```
-
-8. Untuk mengaktifkan virtual environment, ketik perintah:
-```bash
-# Linux/Mac OS:
-source env/bin/activate
-
-# Windows:
+# Windows (Command Prompt):
 env\Scripts\activate.bat
+
+# Linux / Mac OS:
+source env/bin/activate
 ```
 
-9. Untuk install Django, ketik perintah:
+6. **Install semua library yang dibutuhkan**:
 ```bash
-pip install Django
+pip install Django django-widget-tweaks
 ```
 
-10. Untuk membuat project baru atau core framework, ketik perintah:
+7. **Jalankan Migrasi Database**:
 ```bash
-django-admin startproject app .
+python manage.py migrate
 ```
 
-11. Untuk membuat application baru, ketik perintah:
+8. **Jalankan Server Lokal**:
 ```bash
-django-admin startapp todo
+python manage.py runserver
 ```
-
-12. Untuk membantu memodifikasi atribut HTML Form di template tanpa harus custom widget di python, ketik perintah:
-```bash
-python -m pip install django-widget-tweaks
-```
-
-13. Agar bisa mengambil project git nya, maka install terlebih dahulu pada git nya. Dengan ketik perintah:
-```bash
-apt install git
-```
-
-14. Untuk mengambil source project nya, ketik perintah:
-```bash
-git clone https://github.com/fareza-dev/Crud-Django
-```
+Buka browser dan kunjungi `http://127.0.0.1:8000`

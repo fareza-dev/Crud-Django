@@ -1,33 +1,107 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo App</title>
-
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-
-    <style>
-        body{
-            margin-top: 30px;
-        }
-    </style>
+    <title>Detail Task - Todo App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{% static 'todo/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'todo/css/detail.css' %}">
 </head>
 <body>
-    <div class="container">
-        <h1>Detail Task</h1>
-        <div>
-            <a href="{% url 'todo:index' %}" class="btn btn-success">Kembali ke Daftar</a>
+    <section class="section">
+        <div class="container" style="max-width: 800px;">
+            
+            {% if messages %}
+            <script>
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer)
+                        toast.addEventListener('mouseleave', Swal.resumeTimer)
+                    }
+                });
+                {% for message in messages %}
+                    Toast.fire({
+                        icon: '{{ message.tags }}' === 'error' ? 'error' : ('{{ message.tags }}' === 'warning' ? 'warning' : ('{{ message.tags }}' === 'info' ? 'info' : 'success')),
+                        title: '{{ message | safe }}'
+                    });
+                {% endfor %}
+            </script>
+            {% endif %}
+
+            <div class="mb-2">
+                <a href="{% url 'todo:index' %}" class="back-link">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Daftar Task
+                </a>
+            </div>
+
+            <div class="premium-card">
+                <div class="task-header">
+                    <div class="task-icon-wrapper">
+                        <i class="{{ task.icon|default:'fas fa-tasks' }}"></i>
+                    </div>
+                    <div>
+                        <h1 class="task-title">{{ task.title }}</h1>
+                        <div class="task-meta">
+                            {% if task.status|lower == 'done' or task.status|lower == 'selesai' %}
+                                <span class="status-badge status-done">
+                                    <i class="fas fa-check-circle mr-2"></i>Selesai
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-todo">
+                                    <i class="fas fa-clock mr-2"></i>Dalam Proses ({{ task.status|title }})
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">
+                        <i class="far fa-clock"></i> Jadwal Pengerjaan
+                    </div>
+                    <div class="info-content">
+                        {% if task.due_date %}
+                            <strong>{{ task.due_date|date:"l, d F Y - H:i" }}</strong>
+                        {% else %}
+                            <span class="has-text-grey-light">Belum ada jadwal</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">
+                        <i class="fas fa-align-left"></i> Deskripsi Task
+                    </div>
+                    <div class="info-content">
+                        {{ task.description|linebreaksbr }}
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="{% url 'todo:update' task.id %}" class="btn-premium btn-edit">
+                        <i class="fas fa-edit mr-2"></i> Edit Task
+                    </a>
+                    <button class="btn-premium btn-delete delete-task-btn" id="{{ task.id }}">
+                        <i class="fas fa-trash-alt mr-2"></i> Hapus Task
+                    </button>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <br>
+    <form id="deleteForm" method="POST" style="display: none;">
+        {% csrf_token %}
+    </form>
 
-        <div>
-            <h2> {{ task.title }}</h2>
-            <h4><span class="badge badge-warning">{{ task.status }}</span></h4>
-
-            <p>{{ task.description }}</p>
-        </div>
-    </div>
+    <script src="{% static 'todo/js/detail.js' %}"></script>
 </body>
 </html>

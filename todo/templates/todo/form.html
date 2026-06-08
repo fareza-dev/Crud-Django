@@ -1,74 +1,163 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo App</title>
-    
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-    
-    <style>
-        body{
-            margin-top: 30px
-        }
-    </style>
+    <title>Task Form - Todo App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{% static 'todo/css/base.css' %}?v=1.1">
+    <link rel="stylesheet" href="{% static 'todo/css/form.css' %}?v=1.2">
 </head>
 <body>
-    <div class="container">
-        <h1>Task Form</h1>
-
-        <div>
-            <a href="{% url 'todo:index' %}" class="btn btn-success">Back to List</a>
-        </div>
-
-        <br>
-
-        <div>
+    <section class="section">
+        <div class="container" style="max-width: 650px;">
             
-            {% load widget_tweaks %}
-            
-            <form method="post" novalidate>
-                {% csrf_token%}
-                {% if form.non_field_errors %}
-                <div class="alert alert-danger" role="alert">
-                    {% for error in form.non_field_errors %}
-                    {{ error }}
-                    {% endfor %}
-                </div>
-                
-                {% endif %}
-                {% for field in form.visible_fields %}
-
-                <div class="form-group">
-                    {{ field.label_tag }}
-                   
-                    {% if form.is_bound %}
-                    {% if field.errors %}
-                    {% render_field field class="form-control is-invalid" %}
-                    {% for error in field.errors %}
-                    <div class="invalid-feedback">
-                        {{ error }}
-                    </div>
-                    
-                    {% endfor %}
-                    {% else %}
-                    {% render_field field class="form-control is-valid" %}
-                    {% endif %}
-                    {% else %}
-                    {% render_field field class="form-control" %}
-                    {% endif %}
-                    
-                    {% if field.help_text %}
-                    
-                    <small class="form-text text-muted">{{ field.help_text }}</small>
-                    
-                    {% endif %}
-                </div>
+            {% if messages %}
+            <script>
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer)
+                        toast.addEventListener('mouseleave', Swal.resumeTimer)
+                    }
+                });
+                {% for message in messages %}
+                    Toast.fire({
+                        icon: '{{ message.tags }}' === 'error' ? 'error' : ('{{ message.tags }}' === 'warning' ? 'warning' : ('{{ message.tags }}' === 'info' ? 'info' : 'success')),
+                        title: '{{ message | safe }}'
+                    });
                 {% endfor %}
+            </script>
+            {% endif %}
+
+            <div class="mb-2">
+                <a href="{% url 'todo:index' %}" class="back-link">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </a>
+            </div>
+
+            <div class="premium-card">
+                <div class="form-header">
+                    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, #00d1b2 0%, #00a896 100%); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; color: white; font-size: 1.8rem; box-shadow: 0 10px 20px rgba(0, 209, 178, 0.2); transform: rotate(-5deg);">
+                        <i class="fas fa-edit" style="transform: rotate(5deg);"></i>
+                    </div>
+                    <h1 class="form-title">{% if form.instance.pk %}Edit Task{% else %}Buat Task Baru{% endif %}</h1>
+                    <p class="form-subtitle">Lengkapi detail di bawah ini untuk menyimpan tugas Anda.</p>
+                </div>
+
+                {% load widget_tweaks %}
                 
-                <button type="submit" class="btn btn-primary">Submit</button>
-            </form>
+                <form method="post" novalidate>
+                    {% csrf_token%}
+                    {% if form.non_field_errors %}
+                    <div class="notification is-danger is-light" style="border-radius: 12px;">
+                        <button class="delete"></button>
+                        <strong>Error:</strong><br>
+                        {% for error in form.non_field_errors %}
+                        {{ error }}<br>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% for field in form.visible_fields %}
+                    <div class="field mb-5">
+                        <label class="premium-label">{{ field.label }}</label>
+                        <div class="control">
+                            {% if field.name == 'icon' %}
+                                <div class="dropdown is-fullwidth" id="iconDropdown" style="width: 100%;">
+                                    <div class="dropdown-trigger" style="width: 100%;">
+                                        <button type="button" class="button icon-dropdown-btn" aria-haspopup="true" aria-controls="dropdown-menu">
+                                            <div class="is-flex is-align-items-center">
+                                                <span class="icon has-text-primary mr-2" id="selectedIconPreview">
+                                                    <i class="fas fa-tasks"></i>
+                                                </span>
+                                                <span id="selectedIconLabel" style="font-weight: 500;">Umum</span>
+                                            </div>
+                                            <span class="icon is-small">
+                                                <i class="fas fa-angle-down" aria-hidden="true"></i>
+                                            </span>
+                                        </button>
+                                    </div>
+                                    <div class="dropdown-menu" id="dropdown-menu" role="menu">
+                                        <div class="dropdown-content p-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; box-shadow: 0 8px 24px rgba(0,0,0,0.1); border-radius: 12px; border: 1px solid rgba(0,0,0,0.05);">
+                                            {% for radio in field %}
+                                                <label class="dropdown-item icon-option" style="cursor: pointer; border-radius: 8px; display: flex; align-items: center; padding: 0.75rem;">
+                                                    {{ radio.tag }}
+                                                    <span class="icon is-medium mr-2">
+                                                        <i class="{{ radio.data.value }} fa-lg"></i>
+                                                    </span>
+                                                    <span style="font-weight: 500;">{{ radio.choice_label }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <script src="{% static 'todo/js/form.js' %}"></script>
+                            {% elif field.name == 'status' %}
+                                <div class="select is-fullwidth" style="height: auto !important; min-height: 3.5rem;">
+                                    {% if form.is_bound and field.errors %}
+                                        {% render_field field class="is-danger premium-input" style="height: auto !important;" %}
+                                    {% elif form.is_bound %}
+                                        {% render_field field class="is-success premium-input" style="height: auto !important;" %}
+                                    {% else %}
+                                        {% render_field field class="premium-input" style="height: auto !important;" %}
+                                    {% endif %}
+                                </div>
+                            {% elif field.name == 'description' %}
+                                {% if form.is_bound and field.errors %}
+                                    {% render_field field class="textarea is-danger premium-input" rows="4" %}
+                                {% elif form.is_bound %}
+                                    {% render_field field class="textarea is-success premium-input" rows="4" %}
+                                {% else %}
+                                    {% render_field field class="textarea premium-input" rows="4" %}
+                                {% endif %}
+                            {% else %}
+                                {% if form.is_bound %}
+                                    {% if field.errors %}
+                                        {% render_field field class="input is-danger premium-input" %}
+                                    {% else %}
+                                        {% render_field field class="input is-success premium-input" %}
+                                    {% endif %}
+                                {% else %}
+                                    {% render_field field class="input premium-input" %}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        {% if field.errors %}
+                            <p class="help is-danger mt-2" style="font-weight: 500;">
+                                {% for error in field.errors %}
+                                    <i class="fas fa-exclamation-circle mr-1"></i> {{ error }}<br>
+                                {% endfor %}
+                            </p>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <p class="help has-text-grey mt-2">{{ field.help_text | safe }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="action-buttons">
+                        <button type="submit" class="btn-premium btn-submit">
+                            <i class="fas fa-save mr-2"></i> Simpan Task
+                        </button>
+                        <a href="{% url 'todo:index' %}" class="btn-premium btn-cancel" 
+                           onmouseover="this.style.boxShadow='0 8px 20px rgba(0,0,0,0.08)';" 
+                           onmouseout="this.style.boxShadow='';">
+                           Batal
+                        </a>
+                    </div>
+                </form>
+            </div>
         </div>
-    </div>
+    </section>
+
+
 </body>
 </html>

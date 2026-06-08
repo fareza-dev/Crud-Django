@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Todo App</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{% static 'todo/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'todo/css/login.css' %}">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="premium-box">
+            <div class="brand-icon">
+                <i class="fas fa-check-double"></i>
+            </div>
+            <h1 class="title">Selamat Datang</h1>
+            <p class="subtitle">Masuk untuk mengelola tugas Anda</p>
+
+            {% if messages %}
+            <script>
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer)
+                        toast.addEventListener('mouseleave', Swal.resumeTimer)
+                    }
+                });
+                {% for message in messages %}
+                    Toast.fire({
+                        icon: '{{ message.tags }}' === 'error' ? 'error' : ('{{ message.tags }}' === 'warning' ? 'warning' : ('{{ message.tags }}' === 'info' ? 'info' : 'success')),
+                        title: '{{ message | safe }}'
+                    });
+                {% endfor %}
+            </script>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="notification is-danger is-light" style="border-radius: 12px;">
+                        <button class="delete"></button>
+                        <strong>Error:</strong><br>
+                        {% for error in form.non_field_errors %}
+                            {{ error }}<br>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field mb-4">
+                    <label class="label">Username</label>
+                    <div class="control has-icons-left">
+                        {{ form.username }}
+                        <span class="icon is-left">
+                            <i class="fas fa-user"></i>
+                        </span>
+                    </div>
+                    {% if form.username.errors %}
+                        <p class="help is-danger">
+                            {% for error in form.username.errors %}
+                                {{ error }}<br>
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="field mb-5">
+                    <label class="label">Password</label>
+                    <div class="control has-icons-left has-icons-right">
+                        {{ form.password }}
+                        <span class="icon is-left">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <span class="icon is-right password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    {% if form.password.errors %}
+                        <p class="help is-danger">
+                            {% for error in form.password.errors %}
+                                {{ error }}<br>
+                            {% endfor %}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="field">
+                    <div class="control">
+                        <button type="submit" class="login-btn">
+                            <span class="icon mr-2">
+                                <i class="fas fa-sign-in-alt"></i>
+                            </span>
+                            <span>Login Sekarang</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('input[type="text"], input[type="password"]').forEach(input => {
+            input.classList.add('input');
+            input.classList.remove('form-control');
+            input.setAttribute('autocomplete', 'off');
+        });
+
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.querySelector('input[name="password"]');
+
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function(e) {
+                e.preventDefault();
+                const icon = this.querySelector('i');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        }
+
+        document.querySelectorAll('.delete').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.parentElement.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
